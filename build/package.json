@@ -1,0 +1,14 @@
+{
+  "name": "auto-reader-build",
+  "private": true,
+  "description": "Build and packaging tools for the Auto Reader extension. The extension itself is in ../extension and runs without building.",
+  "scripts": {
+    "build:voice": "sh build.sh",
+    "package": "node package.mjs"
+  },
+  "dependencies": {
+    "@mozilla/readability": "0.6.0",
+    "esbuild": "^0.28.2",
+    "kokoro-js": "1.2.1"
+  }
+}

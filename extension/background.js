@@ -66,7 +66,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   }
 });
 
-chrome.commands.onCommand.addListener(async (cmd, tab) => {
+chrome.commands.onCommand.addListener((cmd, tab) => {
   if (cmd !== "toggle-reader" || !tab) return;
   if (tab.url?.startsWith(chrome.runtime.getURL("reader.html"))) {
     chrome.runtime.sendMessage({ type: "show-original", tabId: tab.id }).catch(() => {});

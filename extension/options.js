@@ -5,7 +5,7 @@ const lines = (t) => t.split("\n").map((l) => l.trim()).filter(Boolean);
   const s = await getSettings();
   $("enabled").checked = s.enabled;
   $("onlyNewTabs").checked = s.onlyNewTabs;
-  $("readCaptions").checked = s.tts.readCaptions;
+  if ($("readCaptions")) $("readCaptions").checked = s.tts.readCaptions;
   $("minChars").value = s.minChars;
   $("blocklist").value = s.blocklist.join("\n");
   $("allowlist").value = s.allowlist.join("\n");
@@ -14,7 +14,7 @@ const lines = (t) => t.split("\n").map((l) => l.trim()).filter(Boolean);
 $("save").onclick = async () => {
   const { tts } = await getSettings();
   await chrome.storage.sync.set({
-    tts: { ...tts, readCaptions: $("readCaptions").checked },
+    tts: { ...tts, readCaptions: $("readCaptions")?.checked ?? tts.readCaptions },
     enabled: $("enabled").checked,
     onlyNewTabs: $("onlyNewTabs").checked,
     minChars: Number($("minChars").value) || 0,
