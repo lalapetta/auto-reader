@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Auto Reader settings</title>
+  <style>
+    body { max-width: 640px; margin: 40px auto; padding: 0 20px; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d1d1f; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 16px; margin-top: 28px; }
+    textarea { width: 100%; height: 220px; font: 13px/1.5 ui-monospace, Menlo, monospace; padding: 8px; }
+    .hint { color: #6e6e73; font-size: 13px; margin: 4px 0 8px; }
+    button { padding: 8px 16px; font: inherit; margin-top: 16px; }
+    #saved { color: #1a7f37; margin-left: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Auto Reader</h1>
+  <label><input type="checkbox" id="enabled"> Open articles in Reader automatically</label><br>
+  <label><input type="checkbox" id="onlyNewTabs"> Only for links opened in a new tab</label>
+
+  <h2>Listen</h2>
+  <label><input type="checkbox" id="readCaptions"> Read image captions aloud</label>
+
+  <h2>Minimum article length</h2>
+  <p class="hint">Pages with less text than this (in characters) stay as they are.</p>
+  <input type="number" id="minChars" min="0" step="100">
+
+  <h2>Never use Reader on</h2>
+  <p class="hint">One site per line. <code>google.*</code> covers every Google country domain; <code>github.com</code> also covers its subdomains.</p>
+  <textarea id="blocklist"></textarea>
+
+  <h2>Always use Reader on</h2>
+  <p class="hint">Skips the article check on these sites.</p>
+  <textarea id="allowlist" style="height: 100px"></textarea>
+
+  <button id="save">Save</button><span id="saved"></span>
+  <button id="reset">Restore default blocklist</button>
+  <script src="settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reader</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav id="bar">
+    <button id="original" title="Show the original page (Alt+Shift+R)">← Original</button>
+    <div class="group" id="tts">
+      <button id="listen" title="Read this article aloud">▶ Listen</button>
+      <button id="stop" title="Stop reading" hidden>■</button>
+      <select id="voice" title="Voice">
+        <option value="af_heart">Heart (US)</option>
+        <option value="af_bella">Bella (US)</option>
+        <option value="af_nicole">Nicole (US, soft)</option>
+        <option value="am_michael">Michael (US)</option>
+        <option value="am_fenrir">Fenrir (US)</option>
+        <option value="am_puck">Puck (US)</option>
+        <option value="bf_emma">Emma (UK)</option>
+        <option value="bm_george">George (UK)</option>
+        <option value="bm_fable">Fable (UK)</option>
+      </select>
+      <select id="speed" title="Reading speed">
+        <option value="0.8">0.8×</option>
+        <option value="1">1×</option>
+        <option value="1.15">1.15×</option>
+        <option value="1.3">1.3×</option>
+        <option value="1.5">1.5×</option>
+      </select>
+      <span id="tts-status" aria-live="polite"></span>
+    </div>
+    <span class="spacer"></span>
+    <div class="group" role="group" aria-label="Theme">
+      <button data-theme="light" title="Light" class="swatch light">A</button>
+      <button data-theme="sepia" title="Sepia" class="swatch sepia">A</button>
+      <button data-theme="dark" title="Dark" class="swatch dark">A</button>
+    </div>
+    <div class="group">
+      <button id="font" title="Serif / sans-serif">Aa</button>
+      <button id="smaller" title="Smaller text">A−</button>
+      <button id="bigger" title="Bigger text">A+</button>
+      <button id="narrower" title="Narrower column">⇥⇤</button>
+      <button id="wider" title="Wider column">⇤⇥</button>
+    </div>
+  </nav>
+  <main id="page">
+    <header>
+      <p id="site"></p>
+      <h1 id="title"></h1>
+      <p id="meta"></p>
+    </header>
+    <article id="content"><p class="muted">Loading…</p></article>
+  </main>
+  <script src="lib/Readability.js"></script>
+  <script src="settings.js"></script>
+  <script src="reader.js"></script>
+  <script type="module" src="tts.js"></script>
+</body>
+</html>
