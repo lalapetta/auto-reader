@@ -9,6 +9,7 @@
 <body>
   <nav id="bar">
     <button id="original" title="Show the original page (Alt+Shift+R)">← Original</button>
+    <!-- voice:start -->
     <div class="group" id="tts">
       <button id="listen" title="Read this article aloud">▶ Listen</button>
       <button id="stop" title="Stop reading" hidden>■</button>
@@ -32,6 +33,7 @@
       </select>
       <span id="tts-status" aria-live="polite"></span>
     </div>
+    <!-- voice:end -->
     <span class="spacer"></span>
     <div class="group" role="group" aria-label="Theme">
       <button data-theme="light" title="Light" class="swatch light">A</button>
@@ -57,6 +59,8 @@
   <script src="lib/Readability.js"></script>
   <script src="settings.js"></script>
   <script src="reader.js"></script>
+  <!-- voice:start -->
   <script type="module" src="tts.js"></script>
+  <!-- voice:end -->
 </body>
 </html>
