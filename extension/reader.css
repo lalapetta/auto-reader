@@ -60,3 +60,5 @@ h1#title { font-size: 1.9em; line-height: 1.2; margin: 0 0 .4em; text-wrap: bala
 #content table { border-collapse: collapse; display: block; overflow-x: auto; font-size: .85em; }
 #content td, #content th { border: 1px solid var(--rule); padding: .4em .6em; }
 #content hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
+#content p.related { font-size: .85em; color: var(--muted); border-left: 3px solid var(--muted); padding-left: .8em; }
+#content p.related::before { content: "Related: "; }
