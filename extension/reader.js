@@ -69,6 +69,7 @@ function render(a) {
   $("meta").textContent = bits.join(" · ");
 
   $("content").replaceChildren(sanitize(a.content));
+  markZoomable($("content"));
 }
 
 function formatDate(s) {
@@ -133,6 +134,7 @@ function wireControls() {
   $("narrower").onclick = () => update({ width: Math.max(480, settings.reader.width - 60) });
   $("wider").onclick = () => update({ width: Math.min(1100, settings.reader.width + 60) });
   $("original").onclick = showOriginal;
+  setupLightbox($("content"), $("lightbox"));
   chrome.tabs.getCurrent().then((me) => {
     chrome.runtime.onMessage.addListener((msg) => {
       if (msg.type === "show-original" && msg.tabId === me?.id) showOriginal();

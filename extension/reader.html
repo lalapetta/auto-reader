@@ -81,9 +81,20 @@
     </header>
     <article id="content"><p class="muted">Loading…</p></article>
   </main>
+  <dialog id="lightbox" aria-label="Image viewer">
+    <span id="lightbox-count" hidden></span>
+    <button type="button" id="lightbox-close" title="Close (Esc)" aria-label="Close">×</button>
+    <button type="button" id="lightbox-prev" title="Previous image (←)" aria-label="Previous image" hidden>‹</button>
+    <figure>
+      <img id="lightbox-img" alt="">
+      <figcaption id="lightbox-caption" hidden></figcaption>
+    </figure>
+    <button type="button" id="lightbox-next" title="Next image (→)" aria-label="Next image" hidden>›</button>
+  </dialog>
   <script src="lib/Readability.js"></script>
   <script src="settings.js"></script>
   <script src="extract.js"></script>
+  <script src="lightbox.js"></script>
   <script src="report.js"></script>
   <script src="reader.js"></script>
   <!-- voice:start -->

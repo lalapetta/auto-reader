@@ -50,7 +50,7 @@ stopBtn.onclick = stop;
 
 // While reading, click any paragraph to jump there.
 el("content").addEventListener("click", (e) => {
-  if (!session || e.target.closest("a") || getSelection().toString()) return;
+  if (e.defaultPrevented || !session || e.target.closest("a") || getSelection().toString()) return;
   const block = e.target.closest(BLOCKS);
   const i = session.items.findIndex((it) => it.node === block || block?.contains(it.node));
   if (i >= 0) start(i);
