@@ -62,3 +62,13 @@ h1#title { font-size: 1.9em; line-height: 1.2; margin: 0 0 .4em; text-wrap: bala
 #content hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
 #content p.related { font-size: .85em; color: var(--muted); border-left: 3px solid var(--muted); padding-left: .8em; }
 #content p.related::before { content: "Related: "; }
+#report-panel {
+  position: fixed; top: 56px; right: 16px; z-index: 3; width: min(340px, calc(100vw - 32px));
+  display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--bg);
+  border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 6px 24px #0003;
+  font: 14px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#report-panel[hidden] { display: none; }
+#report-panel textarea { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 8px; resize: vertical; }
+#report-panel div { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+#report-status { flex: 1; color: var(--muted); font-size: 12px; }

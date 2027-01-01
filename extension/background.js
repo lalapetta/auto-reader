@@ -30,11 +30,16 @@ async function handle(msg, sender) {
     const old = Object.keys(all).filter((k) => k.startsWith("a:")).sort((a, b) => all[a].t - all[b].t);
     if (old.length > 30) await chrome.storage.session.remove(old.slice(0, old.length - 30));
     await chrome.storage.session.set({ ["a:" + id]: { t: Date.now(), article: msg.article } });
+    if (msg.snapshot) await keepSnapshot(id, msg.snapshot).catch(console.error);
     return { id };
   }
   if (msg.type === "get") {
     const key = "a:" + msg.id;
     return (await chrome.storage.session.get(key))[key]?.article || null;
+  }
+  if (msg.type === "get-snapshot") {
+    const key = "s:" + msg.id;
+    return (await chrome.storage.session.get(key))[key]?.gz || null;
   }
   if (msg.type === "bypass") {
     // Let the next load of this URL in this tab show the original page.
@@ -43,6 +48,23 @@ async function handle(msg, sender) {
     await chrome.storage.session.set({ bypass });
     return true;
   }
+}
+
+// Compressed copies of the last few original pages, for problem reports. Capped so
+// they never crowd articles out of session storage (10 MB in all).
+async function keepSnapshot(id, html) {
+  const zipped = new Blob([html]).stream().pipeThrough(new CompressionStream("gzip"));
+  const bytes = new Uint8Array(await new Response(zipped).arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const gz = btoa(bin);
+
+  const all = await chrome.storage.session.get(null);
+  const newestFirst = Object.keys(all).filter((k) => k.startsWith("s:")).sort((a, b) => all[b].t - all[a].t);
+  let count = 1, size = gz.length;
+  const drop = newestFirst.filter((k) => ++count > 5 || (size += all[k].gz.length) > 4e6);
+  await chrome.storage.session.remove(drop);
+  if (gz.length <= 4e6) await chrome.storage.session.set({ ["s:" + id]: { t: Date.now(), gz } });
 }
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {

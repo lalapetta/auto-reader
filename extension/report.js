@@ -1,0 +1,80 @@
+// "⚑ Looks off": saves everything needed to reproduce a bad render into one file.
+// Only set up when the "Show the report button" setting is on.
+function setupReport() {
+  const button = $("report"), panel = $("report-panel"), status = $("report-status");
+  let screenshot = null;
+  button.hidden = false;
+
+  button.onclick = async () => {
+    // Taken before the panel opens, so it shows the page as you saw it.
+    if (panel.hidden) screenshot = await chrome.tabs.captureVisibleTab({ format: "jpeg", quality: 80 }).catch(() => null);
+    panel.hidden = false;
+    status.textContent = "";
+    $("report-note").focus();
+  };
+  $("report-cancel").onclick = () => (panel.hidden = true);
+  panel.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const name = await saveReport($("report-note").value.trim(), screenshot);
+      $("report-note").value = "";
+      status.textContent = "Saved to Downloads";
+      status.title = name;
+    } catch (err) {
+      console.error(err);
+      status.textContent = "Couldn't save: " + err.message;
+    }
+  };
+}
+
+async function saveReport(note, screenshot) {
+  const url = article?.url || params.get("url") || "";
+  const originalPage = fetchedPage || (await storedPage());
+  const report = {
+    created: new Date().toISOString(),
+    version: chrome.runtime.getManifest().version,
+    note,
+    url,
+    // "page": as it looked in the tab. "download": fetched again by the reader.
+    originalPageSource: originalPage ? (fetchedPage ? "download" : "page") : null,
+    environment: await environment(),
+    settings: { reader: settings.reader, minChars: settings.minChars, forced: url ? hostMatches(new URL(url).hostname, settings.allowlist) : false },
+    article: article && { ...article, content: undefined },
+    extractedHTML: article?.content || null,
+    renderedHTML: $("page").outerHTML,
+    originalPage,
+    screenshot
+  };
+  const host = url ? new URL(url).hostname.replace(/^www\./, "") : "unknown";
+  const stamp = report.created.slice(0, 19).replace(/[:T]/g, "-");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 1)], { type: "application/json" }));
+  link.download = `auto-reader-report-${stamp}-${host}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  return link.download;
+}
+
+async function storedPage() {
+  const id = params.get("id");
+  const gz = id && (await chrome.runtime.sendMessage({ type: "get-snapshot", id }));
+  if (!gz) return null;
+  const bytes = Uint8Array.from(atob(gz), (c) => c.charCodeAt(0));
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+
+async function environment() {
+  const ua = await navigator.userAgentData
+    ?.getHighEntropyValues(["platformVersion", "architecture", "bitness", "model", "fullVersionList"])
+    .catch(() => null);
+  return {
+    userAgent: navigator.userAgent,
+    // Browser names and versions, operating system and chip.
+    client: ua || null,
+    language: navigator.language,
+    cpuCores: navigator.hardwareConcurrency,
+    memoryGB: navigator.deviceMemory,
+    screen: { width: screen.width, height: screen.height, pixelRatio: devicePixelRatio },
+    window: { width: innerWidth, height: innerHeight, scrollY: Math.round(scrollY) }
+  };
+}

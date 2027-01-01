@@ -6,6 +6,7 @@ const lines = (t) => t.split("\n").map((l) => l.trim()).filter(Boolean);
   $("enabled").checked = s.enabled;
   $("onlyNewTabs").checked = s.onlyNewTabs;
   if ($("readCaptions")) $("readCaptions").checked = s.tts.readCaptions;
+  $("reportButton").checked = s.reportButton;
   $("minChars").value = s.minChars;
   $("blocklist").value = s.blocklist.join("\n");
   $("allowlist").value = s.allowlist.join("\n");
@@ -17,6 +18,7 @@ $("save").onclick = async () => {
     tts: { ...tts, readCaptions: $("readCaptions")?.checked ?? tts.readCaptions },
     enabled: $("enabled").checked,
     onlyNewTabs: $("onlyNewTabs").checked,
+    reportButton: $("reportButton").checked,
     minChars: Number($("minChars").value) || 0,
     blocklist: lines($("blocklist").value),
     allowlist: lines($("allowlist").value)

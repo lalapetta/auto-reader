@@ -3,6 +3,7 @@ const DEFAULT_SETTINGS = {
   enabled: true,
   onlyNewTabs: false,
   minChars: 1200,
+  reportButton: false,
   blocklist: [
     "google.*", "youtube.com", "youtu.be", "amazon.*", "ebay.*", "bing.com", "duckduckgo.com",
     "news.ycombinator.com", "reddit.com", "twitter.com", "x.com", "facebook.com", "instagram.com",
@@ -33,4 +34,14 @@ function hostMatches(host, list) {
     const pattern = esc.endsWith("\\.*") ? esc.slice(0, -3) + "\\.[a-z.]+" : esc.replace(/\*/g, "[^.]*");
     return new RegExp("(^|\\.)" + pattern + "$").test(host);
   });
+}
+
+// The page as the reader saw it, for problem reports. Scripts (except the article
+// metadata), form values and security tokens are left out.
+function snapshotHTML(doc) {
+  const copy = doc.cloneNode(true).documentElement;
+  copy.querySelectorAll('script:not([type="application/ld+json"]), meta[name*="csrf" i], meta[name*="token" i]').forEach((n) => n.remove());
+  copy.querySelectorAll("input").forEach((n) => n.removeAttribute("value"));
+  copy.querySelectorAll("textarea").forEach((n) => (n.textContent = ""));
+  return "<!DOCTYPE html>\n" + copy.outerHTML;
 }

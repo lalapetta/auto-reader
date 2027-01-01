@@ -35,6 +35,7 @@
     </div>
     <!-- voice:end -->
     <span class="spacer"></span>
+    <button id="report" title="Save a problem report about this page" hidden>⚑ Looks off</button>
     <div class="group" role="group" aria-label="Theme">
       <button data-theme="light" title="Light" class="swatch light">A</button>
       <button data-theme="sepia" title="Sepia" class="swatch sepia">A</button>
@@ -48,6 +49,15 @@
       <button id="wider" title="Wider column">⇤⇥</button>
     </div>
   </nav>
+  <form id="report-panel" hidden>
+    <label for="report-note">What looks off? (optional)</label>
+    <textarea id="report-note" rows="3" placeholder="Images missing, junk left in…"></textarea>
+    <div>
+      <span id="report-status" aria-live="polite"></span>
+      <button type="button" id="report-cancel">Close</button>
+      <button type="submit" id="report-save">Save report</button>
+    </div>
+  </form>
   <main id="page">
     <header>
       <p id="site"></p>
@@ -58,6 +68,7 @@
   </main>
   <script src="lib/Readability.js"></script>
   <script src="settings.js"></script>
+  <script src="report.js"></script>
   <script src="reader.js"></script>
   <!-- voice:start -->
   <script type="module" src="tts.js"></script>

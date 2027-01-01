@@ -32,6 +32,10 @@ Needs Chrome 113 or newer on a computer. Chrome on phones doesn't support extens
 - Right-click a link → **Open link in Reader**.
 - **Listen** (voice version): pick a voice and speed. The sentence being read is highlighted; click a paragraph to jump there. Image captions are skipped unless you turn them on in More settings.
 
+## Problem reports
+
+For people working on Auto Reader. Turn on **More settings → Show the report button**, then press **⚑ Looks off** on a page that renders badly. It saves `auto-reader-report-….json` to your Downloads folder. In Claude Code, ask to "fix my reader reports".
+
 ## Privacy
 
 Everything happens in your browser. Auto Reader doesn't collect, send or sell anything. See [PRIVACY.md](PRIVACY.md).

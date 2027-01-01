@@ -2,6 +2,7 @@ const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 let article = null;
 let settings;
+let fetchedPage = null; // original HTML, when the reader downloaded the page itself
 
 init();
 
@@ -9,6 +10,7 @@ async function init() {
   settings = await getSettings();
   applyLook();
   wireControls();
+  if (settings.reportButton) setupReport();
 
   try {
     if (params.get("id")) {
@@ -40,6 +42,7 @@ async function fetchArticle(url) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   const base = doc.createElement("base");
   base.href = res.url || url;
+  if (settings.reportButton) fetchedPage = snapshotHTML(doc);
   doc.head.prepend(base);
   const a = new Readability(doc).parse();
   if (!a) return null;

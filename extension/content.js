@@ -49,6 +49,7 @@
     const lang = document.documentElement.lang || "";
     const { id } = await chrome.runtime.sendMessage({
       type: "store",
+      snapshot: settings.reportButton ? snapshotHTML(document) : null,
       article: {
         title: article.title || document.title,
         byline: article.byline,
