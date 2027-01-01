@@ -160,7 +160,8 @@ function applyLook() {
   root.dataset.font = r.font;
   root.style.setProperty("--size", r.size + "px");
   root.style.setProperty("--width", r.width + "px");
-  document.querySelectorAll("[data-theme]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.theme === r.theme));
+  document.querySelectorAll("button[data-theme]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.theme === r.theme));
+  document.querySelectorAll("button[data-font]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.font === r.font));
 }
 
 function update(change) {
@@ -176,8 +177,15 @@ function showOriginal() {
 }
 
 function wireControls() {
-  document.querySelectorAll("[data-theme]").forEach((b) => (b.onclick = () => update({ theme: b.dataset.theme })));
-  $("font").onclick = () => update({ font: settings.reader.font === "serif" ? "sans" : "serif" });
+  document.querySelectorAll("button[data-theme]").forEach((b) => (b.onclick = () => update({ theme: b.dataset.theme })));
+  document.querySelectorAll("button[data-font]").forEach((b) => (b.onclick = () => update({ font: b.dataset.font })));
+  // Open each drop-down under its own button.
+  document.querySelectorAll(".menu").forEach((menu) => menu.addEventListener("beforetoggle", (e) => {
+    if (e.newState !== "open") return;
+    const at = document.querySelector(`[popovertarget="${menu.id}"]`).getBoundingClientRect();
+    menu.style.top = at.bottom + 8 + "px";
+    menu.style.left = Math.max(8, Math.min(at.left, document.documentElement.clientWidth - 248)) + "px";
+  }));
   $("smaller").onclick = () => update({ size: Math.max(14, settings.reader.size - 1) });
   $("bigger").onclick = () => update({ size: Math.min(32, settings.reader.size + 1) });
   $("narrower").onclick = () => update({ width: Math.max(480, settings.reader.width - 60) });

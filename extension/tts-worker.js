@@ -35,8 +35,10 @@ async function run(msg, gen) {
 async function load() {
   if (tts) return tts.device;
   const files = {};
+  let saved = false; // the model is already on disk, so nothing is being downloaded
   const onProgress = (p) => {
-    if (p.status !== "progress" || !p.total) return;
+    // Reading the saved copy reports progress too.
+    if (saved || p.status !== "progress" || !p.total) return;
     files[p.file] = [p.loaded, p.total];
     const [done, total] = Object.values(files).reduce((a, [l, t]) => [a[0] + l, a[1] + t], [0, 0]);
     if (total > 5e6) self.postMessage({ type: "progress", percent: Math.floor((done / total) * 100) });
@@ -46,6 +48,7 @@ async function load() {
     gpu = !!(await navigator.gpu?.requestAdapter());
   } catch {}
   if (gpu) {
+    saved = await isSaved("model.onnx");
     try {
       tts = await loadKokoro({ device: "webgpu", onProgress });
       tts.device = "webgpu";
@@ -54,7 +57,18 @@ async function load() {
       console.warn("WebGPU failed, falling back to WASM", e);
     }
   }
+  saved = await isSaved("model_quantized.onnx");
   tts = await loadKokoro({ device: "wasm", onProgress });
   tts.device = "wasm";
   return tts.device;
+}
+
+// Whether the voice library has already stored this model file.
+async function isSaved(file) {
+  try {
+    const keys = await (await caches.open("transformers-cache")).keys();
+    return keys.some((request) => request.url.endsWith("/onnx/" + file));
+  } catch {
+    return false;
+  }
 }

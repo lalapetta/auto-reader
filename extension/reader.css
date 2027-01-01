@@ -17,7 +17,7 @@ body { margin: 0; font: var(--size)/1.65 var(--font); -webkit-font-smoothing: an
   font: 14px/1 -apple-system, "Segoe UI", Roboto, sans-serif;
   opacity: .35; transition: opacity .2s;
 }
-#bar:hover, #bar:focus-within { opacity: 1; }
+#bar:hover, #bar:focus-within, #bar:has(:popover-open) { opacity: 1; }
 .spacer { flex: 1; }
 .group { display: flex; gap: 4px; }
 button {
@@ -33,11 +33,19 @@ select {
   border-radius: 6px; padding: 5px 6px; cursor: pointer;
 }
 #tts { align-items: center; }
-#tts-status { color: var(--muted); font-size: 12px; padding-left: 4px; white-space: nowrap; }
+.menu {
+  position: fixed; inset: auto; width: 240px; margin: 0; padding: 10px; background: var(--bg); color: var(--fg);
+  border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 24px #0003;
+}
+.menu:popover-open { display: flex; flex-direction: column; gap: 8px; }
+.menu .row { display: flex; gap: 6px; align-items: center; }
+.menu .row > span { width: 42px; color: var(--muted); font-size: 12px; }
+.menu .row > button, .menu .row > select { flex: 1; min-width: 0; }
+#tts-status { color: var(--muted); font-size: 12px; align-self: center; padding-right: 4px; white-space: nowrap; }
 #bar.playing { opacity: 1; }
 ::highlight(tts) { background-color: color-mix(in srgb, var(--link) 22%, transparent); }
 .tts-active #content p, .tts-active #content li, .tts-active #content blockquote { cursor: pointer; }
-.swatch[aria-pressed="true"] { outline: 2px solid var(--link); outline-offset: 1px; }
+#bar button[aria-pressed="true"] { outline: 2px solid var(--link); outline-offset: 1px; }
 
 #page { max-width: var(--width); margin: 0 auto; padding: 48px 24px 120px; }
 header { margin-bottom: 2em; }

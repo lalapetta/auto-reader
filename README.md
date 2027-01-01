@@ -22,19 +22,19 @@ To update: `git pull` (or download the ZIP again), then click ↻ on Auto Reader
 
 The first time you press **Listen**, the voice model downloads once from Hugging Face. That's about 325 MB on computers with a usable graphics chip (WebGPU), otherwise 92 MB. After that it works offline.
 
-Needs Chrome 113 or newer on a computer. Chrome on phones doesn't support extensions.
+Needs Chrome 114 or newer on a computer. Chrome on phones doesn't support extensions.
 
 ## Using it
 
 - Articles open in the reader automatically. **← Original** (or **Alt+Shift+R**) shows the real page; Back takes you to where you came from.
-- Top bar: light, sepia or dark theme; serif or sans-serif text; text size; column width.
+- **Aa** in the top bar: light, sepia or dark theme; serif or sans-serif text; text size; column width.
 - Toolbar button: turn it on or off, open any page in the reader, or set a site to never or always use it. **More settings** has the list of sites it skips.
 - Right-click a link → **Open link in Reader**.
-- **Listen** (voice version): pick a voice and speed. The sentence being read is highlighted; click a paragraph to jump there. Image captions are skipped unless you turn them on in More settings.
+- **Listen** (voice version): pick a voice and speed from the ▾ next to it. The sentence being read is highlighted; click a paragraph to jump there. Image captions are skipped unless you turn them on in More settings.
 
 ## Problem reports
 
-For people working on Auto Reader. Turn on **More settings → Show the report button**, then press **⚑ Looks off** on a page that renders badly. It saves `auto-reader-report-….json` to your Downloads folder. In Claude Code, ask to "fix my reader reports".
+For people working on Auto Reader. Turn on **More settings → Show the report button**, then press **⚑** (Looks off) on a page that renders badly. It saves `auto-reader-report-….json` to your Downloads folder. In Claude Code, ask to "fix my reader reports".
 
 ## Privacy
 
