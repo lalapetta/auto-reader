@@ -26,6 +26,31 @@ function tidy(root) {
   const textOnly = (el) => !el.querySelector("img, video, audio, picture, svg");
   const words = (el) => el.textContent.replace(/\s+/g, " ").trim();
 
+  // Podcast and radio players need the site's scripts. Put the browser's own player
+  // where the site's was, using its download link.
+  for (const link of [...root.querySelectorAll("a[href]")]) {
+    const src = link.getAttribute("href");
+    if (!link.isConnected || !/^https?:[^?#]+\.(mp3|m4a)([?#]|$)/i.test(src) || !/^(download( audio| mp3)?)?$/i.test(words(link))) continue;
+    // The widget is everything around the link that is short and has no pictures.
+    let widget = link;
+    while (widget.parentElement && widget.parentElement !== root && words(widget.parentElement).length < 600 &&
+           !widget.parentElement.querySelector("img, picture, video")) widget = widget.parentElement;
+    const figure = document.createElement("figure");
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.preload = "none"; // nothing is fetched until you press play
+    audio.src = src;
+    figure.append(audio);
+    const length = widget.textContent.match(/\d+[- ]minute listen/i);
+    if (length) figure.append(Object.assign(document.createElement("figcaption"), { textContent: length[0] }));
+    widget.replaceWith(figure);
+  }
+
+  // Labels for caption show/hide buttons that no longer do anything.
+  for (const el of [...root.querySelectorAll("b, span, button, a")]) {
+    if (el.isConnected && /^(hide|toggle|show) caption$/i.test(words(el))) el.remove();
+  }
+
   // Videos: use the browser's own controls; the site's play buttons and timers are gone.
   for (const video of root.querySelectorAll("video")) {
     video.controls = true;

@@ -60,6 +60,7 @@ h1#title { font-size: 1.9em; line-height: 1.2; margin: 0 0 .4em; text-wrap: bala
 #content p, #content ul, #content ol, #content blockquote, #content pre, #content figure, #content table { margin: 0 0 1.1em; }
 #content a { color: var(--link); text-underline-offset: 2px; }
 #content img, #content video, #content svg { max-width: 100%; height: auto; display: block; margin: 1.2em auto; border-radius: 4px; }
+#content audio { display: block; width: 100%; }
 #content figcaption { color: var(--muted); font-size: .8em; text-align: center; }
 #content blockquote { border-left: 3px solid var(--rule); padding-left: 1em; color: var(--muted); margin-left: 0; }
 #content code { font: .85em/1.5 ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; background: var(--code); padding: .1em .3em; border-radius: 4px; }

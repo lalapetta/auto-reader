@@ -16,10 +16,12 @@ function setupReport() {
   panel.onsubmit = async (e) => {
     e.preventDefault();
     try {
-      const name = await saveReport($("report-note").value.trim(), screenshot);
+      await saveReport($("report-note").value.trim(), screenshot);
       $("report-note").value = "";
-      status.textContent = "Saved to Downloads";
-      status.title = name;
+      panel.hidden = true;
+      // A tick on the flag for a moment, so you know it saved.
+      button.textContent = "✓";
+      setTimeout(() => (button.textContent = "⚑"), 2000);
     } catch (err) {
       console.error(err);
       status.textContent = "Couldn't save: " + err.message;

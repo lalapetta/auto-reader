@@ -5,6 +5,16 @@ import { JSDOM } from "jsdom";
 
 const source = (f) => readFileSync(new URL("../extension/" + f, import.meta.url), "utf8");
 
+// Just the clean-up step, on a made-up page's article.
+function tidied(fixture) {
+  const html = readFileSync(new URL("fixtures/" + fixture, import.meta.url), "utf8");
+  const { window } = new JSDOM(html, { runScripts: "outside-only" });
+  window.eval(source("extract.js") + "window.tidy = tidy;");
+  const body = window.document.querySelector("article");
+  window.tidy(body);
+  return body;
+}
+
 // Runs a made-up page through the same extraction and clean-up as the reader.
 function read(fixture) {
   const html = readFileSync(new URL("fixtures/" + fixture, import.meta.url), "utf8");
@@ -15,6 +25,17 @@ function read(fixture) {
   window.tidy(body);
   return body;
 }
+
+test("a site's audio player becomes a working one", () => {
+  const body = tidied("audio-player.html");
+  const audio = body.querySelectorAll("audio");
+  assert.equal(audio.length, 1);
+  assert.equal(audio[0].src, "https://audio.example/episode.mp3?id=1");
+  assert.equal(audio[0].controls, true);
+  assert.doesNotMatch(body.textContent, /Download|Embed|iframe|hide caption/);
+  // A link to audio inside a sentence stays a link.
+  assert.ok(body.querySelector('a[href="https://audio.example/extra.mp3"]'));
+});
 
 test("product round-up keeps every product and its photo", () => {
   const body = read("product-roundup.html");
