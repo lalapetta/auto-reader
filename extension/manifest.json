@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Auto Reader",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "description": "Opens blog posts and articles in a clean, distraction-free reader view automatically. Optional on-device read-aloud.",
   "minimum_chrome_version": "114",
   "icons": {

@@ -3,10 +3,29 @@
 
 // Changes `doc`, so pass a copy of a live page.
 function readArticle(doc, options = {}) {
+  stripClutter(doc);
   keepPhotoWrappers(doc);
   // Shopping round-ups are full of links, and whole products get dropped as clutter.
   const linkDensityModifier = doc.querySelector('a[rel~="sponsored"]') ? 0.1 : 0;
   return new Readability(doc, { ...options, linkDensityModifier }).parse();
+}
+
+// Readability only looks for "-ad-" (with a leading hyphen), so ad containers like
+// "ad-disclaimer-container" or "ad-slot" and follow badges like "google-preferred-source-badge"
+// slip through. Strip short non-article blocks with those markers before Readability runs.
+const CLUTTER_CLASS_OR_ID = /(?:^|\s)(?:ads?|advert(?:isement)?|adslot|adunit)(?:$|\s)|(?:^|[\s_-])ad[-_](?:slot|unit|container|wrapper|wrap|box|banner|block|break|space|placement|placeholder|disclaimer|disclosure|promo|widget|module|leaderboard|inline|in[-_]?article|footer|header|sidebar|rail|card|frame|label|notice|section|area|zone|region|spot|link|cta)\b|affiliate[-_](?:disclaimer|disclosure)|(?:disclaimer|disclosure)[-_]affiliate|preferred[-_]source|google[-_](?:news[-_](?:badge|follow)|follow)|follow[-_]on[-_]google/i;
+
+function stripClutter(doc) {
+  for (const el of [...doc.querySelectorAll("[class], [id], [aria-label], [data-ad-slot], [data-ad-unit], [data-google-query-id]")]) {
+    if (!el.isConnected || /^(HTML|HEAD|BODY|MAIN|ARTICLE|A|IMG)$/.test(el.tagName)) continue;
+    const label = `${el.getAttribute("class") || ""} ${el.getAttribute("id") || ""}`;
+    const aria = (el.getAttribute("aria-label") || "").trim();
+    const isAdAttr = el.hasAttribute("data-ad-slot") || el.hasAttribute("data-ad-unit") || el.hasAttribute("data-google-query-id");
+    if (!isAdAttr && !CLUTTER_CLASS_OR_ID.test(label) && !/^(advertisement|sponsored)$/i.test(aria)) continue;
+    if (el.querySelector("article, main")) continue;
+    if (el.textContent.trim().length >= 300 || el.querySelectorAll("p").length > 2) continue;
+    el.remove();
+  }
 }
 
 // Readability throws out anything whose class names look like clutter. Size and state
@@ -82,6 +101,27 @@ function tidy(root) {
       while (gone.parentElement && gone.parentElement !== root && words(gone.parentElement) === t) gone = gone.parentElement;
       gone.remove();
     }
+  }
+
+  // Standalone "Add as a preferred source on Google" and "Follow on Google News" badges.
+  for (const a of [...root.querySelectorAll("a[href]")]) {
+    if (!root.contains(a)) continue;
+    if (!/^https?:\/\/(?:www\.)?google\.com\/preferences\/source\b|^https?:\/\/news\.google\.com\/publications\b/i.test(a.getAttribute("href"))) continue;
+    const box = a.closest("p, figure, aside, div");
+    if (!box || box === root) continue;
+    const t = words(box);
+    const onlyThis = box.querySelectorAll("a[href]").length === 1 &&
+      (t === words(a) || (t.length < 120 && /\b(preferred source|follow\b.{0,40}google news|add\b.{0,40}google)\b/i.test(t)));
+    if (!onlyThis) continue;
+    if ([...box.querySelectorAll("img")].some((img) => !a.contains(img))) continue;
+    let gone = box;
+    while (gone.parentElement && gone.parentElement !== root &&
+           words(gone.parentElement) === t &&
+           gone.parentElement.querySelectorAll("a[href]").length === 1 &&
+           ![...gone.parentElement.querySelectorAll("img")].some((img) => !gone.contains(img))) {
+      gone = gone.parentElement;
+    }
+    gone.remove();
   }
 
   // Link cards (a link wrapping a title, blurb and thumbnail) become a one-line link.

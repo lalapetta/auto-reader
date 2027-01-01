@@ -44,3 +44,16 @@ test("product round-up keeps every product and its photo", () => {
   assert.deepEqual([...body.querySelectorAll("img")].map((i) => i.alt), titles);
   assert.equal(body.querySelector(".related, p.related"), null);
 });
+
+test("trailing ads, affiliate disclaimers, and Google follow badges are stripped", () => {
+  const body = read("trailing-ad.html");
+  // Real content, hero photo, ad-free wrapper, and inline prose links stay.
+  assert.deepEqual([...body.querySelectorAll("img")].map((i) => i.src), ["https://img.example/garden.jpg"]);
+  assert.match(body.textContent, /mulch kept the soil cool/);
+  assert.ok(body.querySelector('a[href="https://google.com/preferences/source"]'));
+  // Ad containers, affiliate banner, and standalone Google follow badges are gone.
+  assert.equal(body.querySelector('a[href*="promo.example"]'), null);
+  assert.equal(body.querySelector('a[href*="preferences/source?q="]'), null);
+  assert.equal(body.querySelector('a[href*="news.google.com/publications"]'), null);
+  assert.doesNotMatch(body.textContent, /Disclosure:|Follow Example/);
+});
