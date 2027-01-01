@@ -29,14 +29,16 @@ function setupReport() {
 
 async function saveReport(note, screenshot) {
   const url = article?.url || params.get("url") || "";
-  const originalPage = fetchedPage || (await storedPage());
+  let originalPage = fetchedPage, source = fetchedPage && "download";
+  if (!originalPage && (originalPage = await storedPage())) source = "page";
+  if (!originalPage && url && (originalPage = await downloadPage(url))) source = "downloaded for this report";
   const report = {
     created: new Date().toISOString(),
     version: chrome.runtime.getManifest().version,
     note,
     url,
-    // "page": as it looked in the tab. "download": fetched again by the reader.
-    originalPageSource: originalPage ? (fetchedPage ? "download" : "page") : null,
+    // "page": as it looked in the tab. Otherwise fetched again, so it may differ.
+    originalPageSource: source || null,
     environment: await environment(),
     settings: { reader: settings.reader, minChars: settings.minChars, forced: url ? hostMatches(new URL(url).hostname, settings.allowlist) : false },
     article: article && { ...article, content: undefined },
@@ -61,6 +63,15 @@ async function storedPage() {
   if (!gz) return null;
   const bytes = Uint8Array.from(atob(gz), (c) => c.charCodeAt(0));
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+
+async function downloadPage(url) {
+  try {
+    const res = await fetch(url, { credentials: "include" });
+    return res.ok ? snapshotHTML(new DOMParser().parseFromString(await res.text(), "text/html")) : null;
+  } catch {
+    return null;
+  }
 }
 
 async function environment() {

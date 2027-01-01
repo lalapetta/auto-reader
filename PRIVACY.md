@@ -14,6 +14,7 @@ Your settings (theme, text size, which sites to skip or always open in the reade
 If you turn on **Show the report button** (off by default), Auto Reader also keeps a temporary copy of the last few pages opened in the reader. Pressing **⚑ Looks off** saves a file to your Downloads folder with the page's address and content, a screenshot, your note, and details about your browser and computer. It is not sent anywhere.
 
 ## Network requests
+- When you save a problem report and the copy of the original page is gone, Auto Reader downloads that page again from its own website.
 - When you choose **Open link in Reader**, or reopen a reader tab after restarting the browser, Auto Reader downloads that web page from its own website, the same way your browser would.
 - **Voice version only:** the first time you press Listen, it downloads the Kokoro voice model files from Hugging Face (huggingface.co). These are fixed files; no text, browsing information or personal data is sent with that request. After that the model is kept in your browser's cache, and reading aloud happens entirely on your device.
 

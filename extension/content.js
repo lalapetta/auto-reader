@@ -43,7 +43,7 @@
 
   async function openReader(force) {
     const clone = document.cloneNode(true);
-    const article = new Readability(clone, { charThreshold: 300 }).parse();
+    const article = readArticle(clone, { charThreshold: 300 });
     if (!article) return;
     if (!force && (article.length || 0) < settings.minChars) return;
     const lang = document.documentElement.lang || "";
