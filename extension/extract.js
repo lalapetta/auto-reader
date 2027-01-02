@@ -3,11 +3,42 @@
 
 // Changes `doc`, so pass a copy of a live page.
 function readArticle(doc, options = {}) {
+  stripScreenReaderText(doc);
   stripClutter(doc);
   keepPhotoWrappers(doc);
   // Shopping round-ups are full of links, and whole products get dropped as clutter.
   const linkDensityModifier = doc.querySelector('a[rel~="sponsored"]') ? 0.1 : 0;
-  return new Readability(doc, { ...options, linkDensityModifier }).parse();
+  const article = new Readability(doc, { ...options, linkDensityModifier }).parse();
+  if (article) {
+    article.title = withoutSiteName(article.title, article.siteName);
+    article.byline = withoutDate(article.byline, article.publishedTime);
+  }
+  return article;
+}
+
+// Text that sites hide from view but read out to screen readers, such as "(opens a new
+// tab)" after a link. The class names go away later, so it has to happen first.
+function stripScreenReaderText(doc) {
+  for (const el of doc.querySelectorAll(".screen-reader-text, .screen-reader-only, .sr-only, .visually-hidden, .visuallyhidden")) {
+    if (el.textContent.trim().length < 100 && !el.querySelector("img, picture, video, audio")) el.remove();
+  }
+}
+
+// "Headline | Site Name" becomes "Headline".
+function withoutSiteName(title, siteName) {
+  if (!title || !siteName) return title;
+  const name = siteName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return title.replace(new RegExp(`\\s+[|–—-]\\s+${name}\\s*$`, "i"), "") || title;
+}
+
+// The reader shows the publication date after the byline, so drop the same date from the
+// end of the byline. A different date, such as an update, stays.
+function withoutDate(byline, published) {
+  if (!byline) return byline;
+  const text = byline.replace(/\s+/g, " ").trim();
+  const end = text.match(/[\s,|·•–—-]*\b((?:[A-Z][a-z]{2,8}\.? \d{1,2}, |\d{1,2} [A-Z][a-z]{2,8},? )\d{4})$/);
+  if (!end || !published || new Date(end[1]).toDateString() !== new Date(published).toDateString()) return text;
+  return text.slice(0, end.index) || null;
 }
 
 // Readability only looks for "-ad-" (with a leading hyphen), so ad containers like

@@ -20,10 +20,11 @@ function read(fixture) {
   const html = readFileSync(new URL("fixtures/" + fixture, import.meta.url), "utf8");
   const { window } = new JSDOM(html, { url: "https://example.com/reviews/a-page", runScripts: "outside-only" });
   window.eval(source("lib/Readability.js") + source("extract.js") + "window.run = (d) => readArticle(d); window.tidy = tidy;");
+  const article = window.run(window.document.cloneNode(true));
   const body = window.document.createElement("div");
-  body.innerHTML = window.run(window.document.cloneNode(true)).content;
+  body.innerHTML = article.content;
   window.tidy(body);
-  return body;
+  return Object.assign(body, { article });
 }
 
 test("a site's audio player becomes a working one", () => {
@@ -88,4 +89,12 @@ test("a hidden sign-in popup does not stop an article opening by itself", async 
   assert.equal(await autoOpens(html), true);
   // A password box you can see still means a sign-in page.
   assert.equal(await autoOpens(html.replace("display: none", "display: block")), false);
+});
+
+test("screen-reader text, the site name in the title and a repeated date are left out", () => {
+  const body = read("extra-text.html");
+  assert.doesNotMatch(body.textContent, /opens (in )?(a )?new/);
+  assert.match(body.textContent, /keepers' society still paints/);
+  assert.equal(body.article.title, "Why the old lighthouse still matters");
+  assert.equal(body.article.byline, "By Robin Example");
 });
