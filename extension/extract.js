@@ -4,6 +4,7 @@
 // Changes `doc`, so pass a copy of a live page.
 function readArticle(doc, options = {}) {
   stripScreenReaderText(doc);
+  stripAuthorBlurbs(doc);
   stripClutter(doc);
   keepPhotoWrappers(doc);
   // Shopping round-ups are full of links, and whole products get dropped as clutter.
@@ -21,6 +22,46 @@ function readArticle(doc, options = {}) {
 function stripScreenReaderText(doc) {
   for (const el of doc.querySelectorAll(".screen-reader-text, .screen-reader-only, .sr-only, .visually-hidden, .visuallyhidden")) {
     if (el.textContent.trim().length < 100 && !el.querySelector("img, picture, video, audio")) el.remove();
+  }
+}
+
+// Text about the writer rather than the subject, above or below the article. The bio is
+// matched against the one the page declares in its own metadata, so article text is safe.
+function stripAuthorBlurbs(doc) {
+  const letters = (s) => s.replace(/<[^>]*>|&\w+;/g, " ").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+  const bios = [], days = new Set();
+  const visit = (node, isAuthor) => {
+    if (!node || typeof node !== "object") return;
+    if (isAuthor && typeof node.description === "string") bios.push(letters(node.description));
+    if (typeof node.datePublished === "string") days.add(node.datePublished.slice(0, 10));
+    for (const [key, value] of Object.entries(node)) visit(value, key === "author" || (isAuthor && Array.isArray(node)));
+  };
+  for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {
+    try { visit(JSON.parse(script.textContent)); } catch { /* broken metadata */ }
+  }
+
+  if (bios.length) {
+    for (const el of [...doc.body.querySelectorAll("div, section, aside, p")]) {
+      const text = letters(el.textContent);
+      if (el.isConnected && text.length >= 60 && bios.some((bio) => bio.includes(text))) el.remove();
+    }
+  }
+
+  // Bio boxes and author photos that say what they are.
+  for (const el of [...doc.body.querySelectorAll("[class]")]) {
+    if (!/(author[-_](bio|box|card|img|image|avatar|photo)|about[-_](the[-_])?author)/i.test(el.getAttribute("class"))) continue;
+    if (el.isConnected && !el.querySelector("article, main, h1, h2") && el.textContent.trim().length < 1000) el.remove();
+  }
+
+  // "Published Mar 1, 2026": the reader already shows the date.
+  for (const time of [...doc.body.querySelectorAll("time[datetime]")]) {
+    const line = time.parentElement;
+    const text = line.textContent.replace(/\s+/g, " ").trim();
+    if (days.has(time.getAttribute("datetime").slice(0, 10)) && text.length < 60 && /^(published|posted)\b/i.test(text)) line.remove();
+  }
+
+  for (const el of [...doc.body.querySelectorAll("a, button")]) {
+    if (/^(sign|log) ?in to your .{0,30}account$/i.test(el.textContent.replace(/\s+/g, " ").trim())) el.remove();
   }
 }
 

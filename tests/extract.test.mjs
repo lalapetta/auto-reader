@@ -98,3 +98,12 @@ test("screen-reader text, the site name in the title and a repeated date are lef
   assert.equal(body.article.title, "Why the old lighthouse still matters");
   assert.equal(body.article.byline, "By Robin Example");
 });
+
+test("the author's blurb, photo, date line and sign-in link are left out, the article stays", () => {
+  const body = read("author-blurb.html");
+  assert.doesNotMatch(body.textContent, /sketchbooks|old radios|Published|Sign in|coast column/);
+  assert.deepEqual([...body.querySelectorAll("img")].map((i) => i.src), ["https://img.example/harbour.jpg"]);
+  // A sentence that also appears to be about the author is still part of the article.
+  assert.match(body.textContent, /drawing boats there for years/);
+  assert.match(body.textContent, /old harbour guide/);
+});
