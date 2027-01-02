@@ -22,7 +22,9 @@
   function looksLikeArticle() {
     const path = location.pathname.replace(/\/+$/, "");
     if (!path) return false; // home pages
-    if (document.querySelector("input[type=password]")) return false;
+    // Sign-in pages. Many articles also carry a hidden sign-in popup, so only a box you can see counts.
+    const passwords = [...document.querySelectorAll("input[type=password]")];
+    if (passwords.some((el) => el.checkVisibility({ checkVisibilityCSS: true }))) return false;
     if (!isProbablyReaderable(document, { minContentLength: 140, minScore: 20 })) return false;
 
     let score = 0;

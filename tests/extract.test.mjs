@@ -57,3 +57,35 @@ test("trailing ads, affiliate disclaimers, and Google follow badges are stripped
   assert.equal(body.querySelector('a[href*="news.google.com/publications"]'), null);
   assert.doesNotMatch(body.textContent, /Disclosure:|Follow Example/);
 });
+
+// Runs the content script on a made-up page and says whether it opened the reader by itself.
+async function autoOpens(html) {
+  const { window } = new JSDOM(html, { url: "https://example.com/news/why-the-lighthouse-matters", runScripts: "outside-only" });
+  // jsdom has no layout, so stand in for the browser's visibility check.
+  window.Element.prototype.checkVisibility = function () {
+    for (let el = this; el; el = el.parentElement) if (window.getComputedStyle(el).display === "none") return false;
+    return true;
+  };
+  let opened = false;
+  window.chrome = {
+    runtime: {
+      onMessage: { addListener() {} },
+      sendMessage(msg) {
+        if (msg.type === "check") return Promise.resolve({});
+        opened = true;
+        return new Promise(() => {}); // stop before the page is replaced
+      }
+    },
+    storage: { sync: { get: async (defaults) => ({ ...defaults, minChars: 300 }) } }
+  };
+  window.eval(["lib/Readability.js", "lib/Readability-readerable.js", "settings.js", "extract.js", "content.js"].map(source).join("\n"));
+  await new Promise((done) => setTimeout(done, 50));
+  return opened;
+}
+
+test("a hidden sign-in popup does not stop an article opening by itself", async () => {
+  const html = readFileSync(new URL("fixtures/hidden-login.html", import.meta.url), "utf8");
+  assert.equal(await autoOpens(html), true);
+  // A password box you can see still means a sign-in page.
+  assert.equal(await autoOpens(html.replace("display: none", "display: block")), false);
+});
